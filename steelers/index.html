@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Steelers App">
+<meta name="theme-color" content="#0a0a0a">
+<title>🏈 Pittsburgh Steelers</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0a0a0a;
+  --gold: #FFB612;
+  --gold2: #e6a000;
+  --white: #f5f5f5;
+  --gray: #1a1a1a;
+  --gray2: #252525;
+  --text: #f0f0f0;
+  --text-soft: rgba(240,240,240,0.55);
+  --red: #ff4444;
+  --green: #44ff88;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overscroll-behavior: none; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* FONDO ANIMADO */
+.bg-pattern {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 800px 400px at 50% -100px, rgba(255,182,18,0.08), transparent),
+    radial-gradient(ellipse 600px 600px at 100% 80%, rgba(255,182,18,0.04), transparent),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 40px,
+      rgba(255,182,18,0.015) 40px,
+      rgba(255,182,18,0.015) 41px
+    );
+}
+
+/* HEADER */
+.header {
+  position: relative; z-index: 10;
+  background: linear-gradient(180deg, #111 0%, rgba(10,10,10,0.95) 100%);
+  border-bottom: 3px solid var(--gold);
+  padding: 16px 20px 12px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 4px 30px rgba(255,182,18,0.15);
+  position: sticky; top: 0;
+}
+
+.logo-circle {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; flex-shrink: 0;
+  box-shadow: 0 0 20px rgba(255,182,18,0.4);
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+@keyframes pulse-gold {
+  0%,100% { box-shadow: 0 0 20px rgba(255,182,18,0.4); }
+  50% { box-shadow: 0 0 35px rgba(255,182,18,0.7); }
+}
+
+.header-info { flex: 1; }
+.header-info h1 {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.5rem; letter-spacing: 2px;
+  background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.header-info p { font-size: 0.72rem; color: var(--text-soft); font-weight: 600; letter-spacing: 1px; }
+
+.header-record {
+  text-align: right; flex-shrink: 0;
+}
+.record-num {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.6rem; color: var(--gold); line-height: 1;
+}
+.record-label { font-size: 0.62rem; color: var(--text-soft); letter-spacing: 1px; }
+
+/* NAV TABS */
+.tabs {
+  position: sticky; top: 84px; z-index: 9;
+  background: #111;
+  display: flex; border-bottom: 1px solid rgba(255,182,18,0.2);
+  overflow-x: auto; scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0; padding: 12px 18px;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 1px;
+  color: var(--text-soft); cursor: pointer; border-bottom: 3px solid transparent;
+  transition: all 0.2s; white-space: nowrap;
+}
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* CONTENIDO */
+.content { position: relative; z-index: 1; padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 100px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* CARDS BASE */
+.card {
+  background: var(--gray);
+  border: 1px solid rgba(255,182,18,0.12);
+  border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  transition: all 0.2s;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* BANNER NOTIF */
+.notif-banner {
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 12px;
+  border: 1px solid;
+}
+.notif-banner.ok { background: rgba(68,255,136,0.08); border-color: rgba(68,255,136,0.3); }
+.notif-banner.warn { background: rgba(255,182,18,0.08); border-color: rgba(255,182,18,0.3); }
+.notif-banner.err { background: rgba(255,68,68,0.08); border-color: rgba(255,68,68,0.3); }
+.notif-banner .nb-icon { font-size: 1.4rem; flex-shrink: 0; }
+.notif-banner .nb-text { flex: 1; font-size: 0.8rem; line-height: 1.4; }
+.notif-banner .nb-text small { display: block; color: var(--text-soft); font-size: 0.72rem; margin-top: 2px; }
+.btn-notif {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none; border-radius: 10px; color: #000;
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.78rem;
+  padding: 8px 14px; cursor: pointer; flex-shrink: 0;
+}
+
+/* INSTALL BANNER */
+.install-banner {
+  background: linear-gradient(135deg, rgba(255,182,18,0.1), rgba(255,182,18,0.05));
+  border: 1px solid rgba(255,182,18,0.35);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+  display: none;
+}
+.install-banner h3 { font-size: 0.85rem; color: var(--gold); margin-bottom: 8px; }
+.install-banner ol { padding-left: 18px; }
+.install-banner li { font-size: 0.78rem; color: var(--text-soft); margin-bottom: 4px; line-height: 1.5; }
+.install-banner li strong { color: var(--text); }
+
+/* SCORE CARD */
+.score-card {
+  background: var(--gray); border: 1px solid rgba(255,182,18,0.15);
+  border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  animation: fadeUp 0.3s ease;
+}
+.score-date { font-size: 0.7rem; color: var(--text-soft); margin-bottom: 10px; font-weight: 600; letter-spacing: 1px; }
+.score-teams { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.score-team { text-align: center; flex: 1; }
+.score-team-name { font-family: 'Bebas Neue', cursive; font-size: 1.1rem; letter-spacing: 1px; }
+.score-team-name.steelers { color: var(--gold); }
+.score-num { font-family: 'Bebas Neue', cursive; font-size: 2.4rem; line-height: 1; }
+.score-num.win { color: var(--gold); }
+.score-num.loss { color: var(--text-soft); }
+.score-vs { font-size: 0.7rem; color: var(--text-soft); font-weight: 700; padding: 0 8px; }
+.score-result {
+  display: inline-block; margin-top: 8px; padding: 3px 10px;
+  border-radius: 20px; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px;
+}
+.score-result.W { background: rgba(68,255,136,0.15); color: var(--green); border: 1px solid rgba(68,255,136,0.3); }
+.score-result.L { background: rgba(255,68,68,0.1); color: #ff7777; border: 1px solid rgba(255,68,68,0.2); }
+
+/* NEXT GAME */
+.next-game-card {
+  background: linear-gradient(135deg, rgba(255,182,18,0.12), rgba(255,182,18,0.05));
+  border: 1px solid rgba(255,182,18,0.4);
+  border-radius: 18px; padding: 20px; margin-bottom: 16px;
+  text-align: center;
+}
+.next-game-label {
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 2px;
+  color: var(--gold); margin-bottom: 12px; text-transform: uppercase;
+}
+.next-game-teams {
+  font-family: 'Bebas Neue', cursive; font-size: 1.8rem;
+  letter-spacing: 2px; margin-bottom: 8px;
+  background: linear-gradient(90deg, var(--gold), #fff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.next-game-info { font-size: 0.8rem; color: var(--text-soft); margin-bottom: 14px; }
+.countdown { font-family: 'Bebas Neue', cursive; font-size: 1.4rem; color: var(--gold); letter-spacing: 3px; }
+.btn-notif-game {
+  display: inline-block; margin-top: 12px;
+  background: var(--gold); color: #000;
+  border: none; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.82rem;
+  padding: 10px 20px; cursor: pointer; transition: all 0.2s;
+}
+.btn-notif-game:active { transform: scale(0.96); }
+
+/* NOTICIAS */
+.news-card { cursor: pointer; }
+.news-tag {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.news-tag.roster { background: rgba(255,182,18,0.2); color: var(--gold); }
+.news-tag.coach { background: rgba(100,100,255,0.2); color: #8888ff; }
+.news-tag.trade { background: rgba(255,100,100,0.2); color: #ff8888; }
+.news-tag.draft { background: rgba(100,255,150,0.2); color: #88ffaa; }
+.news-tag.general { background: rgba(200,200,200,0.15); color: #ccc; }
+.news-title { font-weight: 800; font-size: 0.95rem; line-height: 1.4; margin-bottom: 6px; }
+.news-desc { font-size: 0.8rem; color: var(--text-soft); line-height: 1.5; }
+.news-date { font-size: 0.68rem; color: rgba(255,182,18,0.6); margin-top: 8px; font-weight: 700; }
+
+/* ROSTER */
+.roster-pos-title {
+  font-family: 'Bebas Neue', cursive; font-size: 1.1rem;
+  color: var(--gold); letter-spacing: 2px;
+  margin: 16px 0 8px; border-bottom: 1px solid rgba(255,182,18,0.2);
+  padding-bottom: 4px;
+}
+.player-card {
+  background: var(--gray2); border: 1px solid rgba(255,182,18,0.08);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 12px;
+}
+.player-num {
+  font-family: 'Bebas Neue', cursive; font-size: 1.4rem;
+  color: var(--gold); width: 36px; text-align: center; flex-shrink: 0;
+}
+.player-info { flex: 1; }
+.player-name { font-weight: 800; font-size: 0.9rem; }
+.player-pos { font-size: 0.72rem; color: var(--text-soft); margin-top: 1px; }
+.player-star { font-size: 0.7rem; color: var(--gold); margin-top: 2px; }
+
+/* STATS */
+.stat-card { display: flex; align-items: center; justify-content: space-between; }
+.stat-label { font-size: 0.85rem; color: var(--text-soft); }
+.stat-value { font-family: 'Bebas Neue', cursive; font-size: 1.6rem; color: var(--gold); }
+.stat-rank { font-size: 0.7rem; color: var(--text-soft); }
+
+/* SUPER BOWL */
+.sb-card {
+  text-align: center; padding: 24px;
+  background: linear-gradient(135deg, rgba(255,182,18,0.15), rgba(255,182,18,0.05));
+  border: 1px solid rgba(255,182,18,0.3);
+}
+.sb-trophy { font-size: 3rem; margin-bottom: 8px; }
+.sb-num { font-family: 'Bebas Neue', cursive; font-size: 3rem; color: var(--gold); line-height: 1; }
+.sb-label { font-size: 0.8rem; color: var(--text-soft); margin-top: 4px; }
+.sb-years { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 12px; }
+.sb-year { background: rgba(255,182,18,0.15); border: 1px solid rgba(255,182,18,0.3); border-radius: 8px; padding: 4px 12px; font-size: 0.78rem; color: var(--gold); font-weight: 700; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #000; border-radius: 50px; padding: 12px 24px;
+  font-weight: 800; font-size: 0.88rem; z-index: 999;
+  animation: toastIn 0.3s ease; white-space: nowrap;
+  box-shadow: 0 8px 30px rgba(255,182,18,0.5);
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(20px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+.toast.out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastOut { to{opacity:0;transform:translateX(-50%) translateY(20px)} }
+
+/* SECTION TITLE */
+.sec-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.3rem; letter-spacing: 2px; color: var(--gold);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.sec-title::after { content:''; flex:1; height:1px; background:rgba(255,182,18,0.2); }
+
+/* DIVIDER */
+.divider { height: 1px; background: rgba(255,182,18,0.1); margin: 16px 0; }
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-circle">🏈</div>
+  <div class="header-info">
+    <h1>Pittsburgh Steelers</h1>
+    <p>AFC NORTH · ACRISURE STADIUM</p>
+  </div>
+  <div class="header-record">
+    <div class="record-num">10-7</div>
+    <div class="record-label">2025 SEASON</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('inicio')">🏠 INICIO</div>
+  <div class="tab" onclick="showTab('scores')">🏈 SCORES</div>
+  <div class="tab" onclick="showTab('noticias')">📰 NOTICIAS</div>
+  <div class="tab" onclick="showTab('roster')">👥 ROSTER</div>
+  <div class="tab" onclick="showTab('stats')">📊 STATS</div>
+  <div class="tab" onclick="showTab('historia')">🏆 HISTORIA</div>
+</div>
+
+<!-- CONTENIDO -->
+<div class="content">
+
+  <!-- ===== INICIO ===== -->
+  <div class="section active" id="sec-inicio">
+
+    <!-- Banner instalar iOS -->
+    <div class="install-banner" id="installBanner">
+      <h3>📱 Para notificaciones en iPhone:</h3>
+      <ol>
+        <li>Toca <strong>Compartir ⬆️</strong> en Safari</li>
+        <li>Toca <strong>"Añadir a pantalla de inicio"</strong></li>
+        <li>Abre la app desde tu pantalla de inicio</li>
+        <li>Acepta las notificaciones cuando pregunte</li>
+      </ol>
+    </div>
+
+    <!-- Estado notificaciones -->
+    <div class="notif-banner warn" id="notifBanner">
+      <span class="nb-icon" id="nbIcon">🔔</span>
+      <div class="nb-text">
+        <span id="nbTitle">Activa las notificaciones</span>
+        <small id="nbSub">Recibe alertas de partidos y noticias de los Steelers</small>
+      </div>
+      <button class="btn-notif" id="btnNotif" onclick="requestPerm()">Activar</button>
+    </div>
+
+    <!-- Próximo partido -->
+    <div class="next-game-card">
+      <div class="next-game-label">🔜 PRÓXIMA TEMPORADA</div>
+      <div class="next-game-teams">STEELERS 2026</div>
+      <div class="next-game-info">📅 Temporada NFL 2026 · Inicio estimado Sep 2026<br>🏟️ Acrisure Stadium · Pittsburgh, PA</div>
+      <div class="next-game-info" style="color:var(--gold); font-weight:700; margin-top:8px;">
+        🆕 Nuevo entrenador: Mike McCarthy<br>
+        🏈 QB: Aaron Rodgers (confirmado)
+      </div>
+      <button class="btn-notif-game" onclick="scheduleGameNotif()">🔔 Notificarme cuando haya partidos</button>
+    </div>
+
+    <!-- Último resultado -->
+    <div class="sec-title">ÚLTIMO RESULTADO</div>
+    <div class="score-card">
+      <div class="score-date">🗓 13 ENE 2026 · WILD CARD PLAYOFFS</div>
+      <div class="score-teams">
+        <div class="score-team">
+          <div class="score-team-name steelers">PIT</div>
+          <div class="score-num loss">6</div>
+        </div>
+        <div class="score-vs">VS</div>
+        <div class="score-team">
+          <div class="score-team-name">HOU</div>
+          <div class="score-num win">30</div>
+        </div>
+      </div>
+      <div style="text-align:center; margin-top:8px;">
+        <span class="score-result L">DERROTA · Eliminados Playoffs</span>
+      </div>
+    </div>
+
+    <!-- Noticias destacadas -->
+    <div class="sec-title">ÚLTIMAS NOTICIAS</div>
+    <div class="card news-card" onclick="showTab('noticias')">
+      <span class="news-tag coach">ENTRENADOR</span>
+      <div class="news-title">Mike Tomlin se retira tras 19 temporadas 🏆</div>
+      <div class="news-desc">Después de la derrota ante Houston, Tomlin anunció su retiro con un récord histórico de 193-114-2.</div>
+      <div class="news-date">📅 Enero 2026</div>
+    </div>
+    <div class="card news-card" onclick="showTab('noticias')">
+      <span class="news-tag coach">NUEVO COACH</span>
+      <div class="news-title">Mike McCarthy es el nuevo head coach ⭐</div>
+      <div class="news-desc">Ex entrenador de Green Bay Packers y Dallas Cowboys toma el mando de Pittsburgh para 2026.</div>
+      <div class="news-date">📅 Febrero 2026</div>
+    </div>
+    <div class="card news-card" onclick="showTab('noticias')">
+      <span class="news-tag trade">RUMOR</span>
+      <div class="news-title">Tyreek Hill posible refuerzo 👀</div>
+      <div class="news-desc">Los Dolphins liberaron a Tyreek Hill. Pittsburgh es mencionado como posible destino.</div>
+      <div class="news-date">📅 Febrero 2026</div>
+    </div>
+  </div>
+
+  <!-- ===== SCORES ===== -->
+  <div class="section" id="sec-scores">
+    <div class="sec-title">TEMPORADA 2025</div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 13 ENE 2026 · WILD CARD</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num loss">6</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name">HOU</div><div class="score-num win">30</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result L">DERROTA · Playoffs</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 5 ENE 2026 · SEMANA 18</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num win">26</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name">BAL</div><div class="score-num loss">24</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result W">VICTORIA ✓</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 28 DIC 2025 · SEMANA 17</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name">CLE</div><div class="score-num win">13</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num loss">6</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result L">DERROTA</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 21 DIC 2025 · SEMANA 16</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name">DET</div><div class="score-num loss">24</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num win">29</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result W">VICTORIA ✓</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 16 DIC 2025 · SEMANA 15</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num win">28</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name">MIA</div><div class="score-num loss">15</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result W">VICTORIA ✓</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 7 DIC 2025 · SEMANA 14</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name">BAL</div><div class="score-num loss">22</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num win">27</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result W">VICTORIA ✓</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 30 NOV 2025 · SEMANA 13</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num loss">7</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name">BUF</div><div class="score-num win">26</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result L">DERROTA</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 23 NOV 2025 · SEMANA 12</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name">CHI</div><div class="score-num win">31</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num loss">28</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result L">DERROTA</span></div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-date">🗓 16 NOV 2025 · SEMANA 11</div>
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name steelers">PIT</div><div class="score-num win">34</div></div>
+        <div class="score-vs">VS</div>
+        <div class="score-team"><div class="score-team-name">CIN</div><div class="score-num loss">12</div></div>
+      </div>
+      <div style="text-align:center;margin-top:8px;"><span class="score-result W">VICTORIA ✓</span></div>
+    </div>
+
+    <div style="text-align:center; padding: 16px; color: var(--text-soft); font-size:0.8rem;">
+      Récord final 2025: <strong style="color:var(--gold)">10-7-0</strong> · 1er lugar AFC North
+    </div>
+  </div>
+
+  <!-- ===== NOTICIAS ===== -->
+  <div class="section" id="sec-noticias">
+    <div class="sec-title">NOTICIAS RECIENTES</div>
+
+    <div class="card">
+      <span class="news-tag coach">ENTRENADOR</span>
+      <div class="news-title">Mike Tomlin se retira tras 19 épicas temporadas 🏆</div>
+      <div class="news-desc">El legendario Mike Tomlin anunció su retiro tras la derrota ante Houston en playoffs. Terminó con récord de 193-114-2, empatando a Chuck Noll como el entrenador más ganador en la historia de Pittsburgh. Dirigió al equipo a 13 apariciones en playoffs, 8 títulos de la AFC North y 1 Super Bowl.</div>
+      <div class="news-date">📅 13 Enero 2026</div>
+    </div>
+
+    <div class="card">
+      <span class="news-tag coach">NUEVO COACH</span>
+      <div class="news-title">Mike McCarthy es el nuevo Head Coach ⭐</div>
+      <div class="news-desc">Los Steelers contrataron a Mike McCarthy como su nuevo entrenador en jefe. McCarthy fue campeón del Super Bowl con Green Bay Packers y también dirigió a los Dallas Cowboys. Llega con experiencia trabajando con quarterbacks de élite.</div>
+      <div class="news-date">📅 Febrero 2026</div>
+    </div>
+
+    <div class="card">
+      <span class="news-tag trade">RUMOR FICHAJE</span>
+      <div class="news-title">Tyreek Hill libre — ¿viene a Pittsburgh? 👀</div>
+      <div class="news-desc">Los Miami Dolphins liberaron a Tyreek Hill inesperadamente. Los Steelers son mencionados como uno de los equipos interesados. Mike Evans de los Buccaneers también exploraría la agencia libre y sería un objetivo ideal para Pittsburgh.</div>
+      <div class="news-date">📅 Febrero 2026</div>
+    </div>
+
+    <div class="card">
+      <span class="news-tag roster">QB CONFIRMADO</span>
+      <div class="news-title">Aaron Rodgers regresa con los Steelers para 2026 🏈</div>
+      <div class="news-desc">Aaron Rodgers, quien tuvo una temporada sólida llevando al equipo a un récord de 10-7 y al título de la AFC North, se espera que regrese para la temporada 2026 bajo las órdenes del nuevo entrenador Mike McCarthy.</div>
+      <div class="news-date">📅 Enero 2026</div>
+    </div>
+
+    <div class="card">
+      <span class="news-tag draft">DRAFT 2026</span>
+      <div class="news-title">Steelers con buenas selecciones para el Draft 2026 📋</div>
+      <div class="news-desc">Pittsburgh tendrá varias selecciones importantes en el Draft 2026. Los analistas esperan que el equipo busque reforzar el ataque aéreo y la línea ofensiva. Se proyecta que los primeros tres días del draft sean muy productivos para el equipo.</div>
+      <div class="news-date">📅 Febrero 2026</div>
+    </div>
+
+    <div class="card">
+      <span class="news-tag general">HONOR</span>
+      <div class="news-title">Ben Roethlisberger al Hall of Honor de los Steelers 🌟</div>
+      <div class="news-desc">Big Ben, junto a Joey Porter Sr. y Maurkice Pouncey, fueron inducidos al Hall of Honor de los Steelers en la semana 15 de la temporada 2025 ante Miami Dolphins.</div>
+      <div class="news-date">📅 Diciembre 2025</div>
+    </div>
+
+    <div class="card">
+      <span class="news-tag general">RECORD</span>
+      <div class="news-title">Tomlin alcanza 200 victorias en semana 16 💯</div>
+      <div class="news-desc">Con la victoria ante Detroit Lions, Mike Tomlin llegó a sus 200 victorias totales como entrenador de los Steelers, marcando también la 22ª temporada consecutiva sin perder récord, rompiendo el récord de los Cowboys de 1965-1985.</div>
+      <div class="news-date">📅 Diciembre 2025</div>
+    </div>
+  </div>
+
+  <!-- ===== ROSTER ===== -->
+  <div class="section" id="sec-roster">
+    <div class="sec-title">ROSTER 2025-2026</div>
+
+    <div class="roster-pos-title">⭐ ESTRELLAS DEL EQUIPO</div>
+    <div class="player-card">
+      <div class="player-num">8</div>
+      <div class="player-info">
+        <div class="player-name">Aaron Rodgers</div>
+        <div class="player-pos">Quarterback · 21ª temporada NFL</div>
+        <div class="player-star">⭐ 4x MVP · 1x Campeón Super Bowl</div>
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="player-num">90</div>
+      <div class="player-info">
+        <div class="player-name">T.J. Watt</div>
+        <div class="player-pos">Outside Linebacker</div>
+        <div class="player-star">⭐ Defensive Player of the Year</div>
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="player-num">99</div>
+      <div class="player-info">
+        <div class="player-name">Cameron Heyward</div>
+        <div class="player-pos">Defensive End · Capitán</div>
+        <div class="player-star">⭐ Veterano líder del equipo</div>
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="player-num">14</div>
+      <div class="player-info">
+        <div class="player-name">DK Metcalf</div>
+        <div class="player-pos">Wide Receiver · Via Seattle</div>
+        <div class="player-star">⭐ Receptor estrella</div>
+      </div>
+    </div>
+
+    <div class="roster-pos-title">🏈 OFFENSE</div>
+    <div class="player-card"><div class="player-num">88</div><div class="player-info"><div class="player-name">Pat Freiermuth</div><div class="player-pos">Tight End</div></div></div>
+    <div class="player-card"><div class="player-num">80</div><div class="player-info"><div class="player-name">Jonnu Smith</div><div class="player-pos">Tight End</div></div></div>
+    <div class="player-card"><div class="player-num">75</div><div class="player-info"><div class="player-name">Broderick Jones</div><div class="player-pos">Offensive Tackle</div></div></div>
+    <div class="player-card"><div class="player-num">62</div><div class="player-info"><div class="player-name">Zach Frazier</div><div class="player-pos">Center</div></div></div>
+    <div class="player-card"><div class="player-num">55</div><div class="player-info"><div class="player-name">Isaac Seumalo</div><div class="player-pos">Guard</div></div></div>
+
+    <div class="roster-pos-title">🛡️ DEFENSE</div>
+    <div class="player-card"><div class="player-num">56</div><div class="player-info"><div class="player-name">Alex Highsmith</div><div class="player-pos">Outside Linebacker</div></div></div>
+    <div class="player-card"><div class="player-num">6</div><div class="player-info"><div class="player-name">Patrick Queen</div><div class="player-pos">Linebacker</div></div></div>
+    <div class="player-card"><div class="player-num">24</div><div class="player-info"><div class="player-name">Joey Porter Jr.</div><div class="player-pos">Cornerback</div></div></div>
+    <div class="player-card"><div class="player-num">23</div><div class="player-info"><div class="player-name">Jalen Ramsey</div><div class="player-pos">Cornerback · Veterano</div></div></div>
+    <div class="player-card"><div class="player-num">2</div><div class="player-info"><div class="player-name">Darius Slay</div><div class="player-pos">Cornerback</div></div></div>
+
+    <div class="roster-pos-title">🎓 COACHING STAFF 2026</div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">HC</div><div class="player-info"><div class="player-name">Mike McCarthy</div><div class="player-pos">Head Coach · Nuevo 2026</div><div class="player-star">⭐ 1x Campeón Super Bowl (GB 2011)</div></div></div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">OC</div><div class="player-info"><div class="player-name">Arthur Smith</div><div class="player-pos">Offensive Coordinator</div></div></div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">DC</div><div class="player-info"><div class="player-name">Teryl Austin</div><div class="player-pos">Defensive Coordinator</div></div></div>
+  </div>
+
+  <!-- ===== STATS ===== -->
+  <div class="section" id="sec-stats">
+    <div class="sec-title">ESTADÍSTICAS 2025</div>
+
+    <div class="card stat-card">
+      <div><div class="stat-label">Puntos Anotados</div><div style="font-size:0.72rem;color:var(--text-soft)">Por partido</div></div>
+      <div style="text-align:right"><div class="stat-value">23.4</div><div class="stat-rank">15° de 32</div></div>
+    </div>
+    <div class="card stat-card">
+      <div><div class="stat-label">Puntos Recibidos</div><div style="font-size:0.72rem;color:var(--text-soft)">Por partido</div></div>
+      <div style="text-align:right"><div class="stat-value">22.8</div><div class="stat-rank">17° de 32</div></div>
+    </div>
+    <div class="card stat-card">
+      <div><div class="stat-label">Yardas Aéreas</div><div style="font-size:0.72rem;color:var(--text-soft)">Por partido</div></div>
+      <div style="text-align:right"><div class="stat-value">213.6</div><div class="stat-rank">22° de 32</div></div>
+    </div>
+    <div class="card stat-card">
+      <div><div class="stat-label">Yardas Terrestres</div><div style="font-size:0.72rem;color:var(--text-soft)">Por partido</div></div>
+      <div style="text-align:right"><div class="stat-value">103.3</div><div class="stat-rank">25° de 32</div></div>
+    </div>
+    <div class="card stat-card">
+      <div><div class="stat-label">Total Yardas</div><div style="font-size:0.72rem;color:var(--text-soft)">Por partido</div></div>
+      <div style="text-align:right"><div class="stat-value">316.9</div><div class="stat-rank">25° de 32</div></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sec-title">RÉCORD DE TEMPORADA</div>
+
+    <div class="card" style="text-align:center; padding:20px;">
+      <div style="display:flex; justify-content:space-around; margin-bottom:16px;">
+        <div><div style="font-family:'Bebas Neue';font-size:2.5rem;color:var(--green)">10</div><div style="font-size:0.72rem;color:var(--text-soft)">VICTORIAS</div></div>
+        <div><div style="font-family:'Bebas Neue';font-size:2.5rem;color:#ff7777">7</div><div style="font-size:0.72rem;color:var(--text-soft)">DERROTAS</div></div>
+        <div><div style="font-family:'Bebas Neue';font-size:2.5rem;color:var(--gold)">1°</div><div style="font-size:0.72rem;color:var(--text-soft)">AFC NORTH</div></div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-soft)">22ª temporada consecutiva sin perder récord 🔥</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sec-title">AARON RODGERS 2025</div>
+    <div class="card stat-card"><div><div class="stat-label">Touchdowns</div></div><div style="text-align:right"><div class="stat-value" style="color:#fff">25+</div></div></div>
+    <div class="card stat-card"><div><div class="stat-label">Rating</div></div><div style="text-align:right"><div class="stat-value" style="color:#fff">95+</div></div></div>
+    <div class="card stat-card"><div><div class="stat-label">Inicio de playoff</div></div><div style="text-align:right"><div class="stat-value" style="color:#fff; font-size:1rem">1° desde 2022</div></div></div>
+  </div>
+
+  <!-- ===== HISTORIA ===== -->
+  <div class="section" id="sec-historia">
+    <div class="sec-title">HISTORIA Y TÍTULOS</div>
+
+    <div class="card sb-card">
+      <div class="sb-trophy">🏆</div>
+      <div class="sb-num">6</div>
+      <div class="sb-label">SUPER BOWLS GANADOS</div>
+      <div class="sb-label" style="color:var(--gold);margin-top:4px;font-weight:700;">El equipo más ganador de la AFC</div>
+      <div class="sb-years">
+        <span class="sb-year">SB IX · 1975</span>
+        <span class="sb-year">SB X · 1976</span>
+        <span class="sb-year">SB XIII · 1979</span>
+        <span class="sb-year">SB XIV · 1980</span>
+        <span class="sb-year">SB XL · 2006</span>
+        <span class="sb-year">SB XLIII · 2009</span>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center; padding:20px;">
+      <div style="font-family:'Bebas Neue';font-size:1.4rem;color:var(--gold);margin-bottom:12px;">FUNDADO EN 1933</div>
+      <div style="font-size:0.82rem;color:var(--text-soft);line-height:1.7;">
+        Los Pittsburgh Steelers fueron fundados el 8 de julio de 1933 por Art Rooney Sr.<br><br>
+        🏟️ Acrisure Stadium (desde 2001)<br>
+        🎨 Colores: Negro y Dorado<br>
+        🦅 División: AFC Norte
+      </div>
+    </div>
+
+    <div class="sec-title">ENTRENADORES HISTÓRICOS</div>
+    <div class="card stat-card"><div><div class="stat-label">Chuck Noll</div><div style="font-size:0.72rem;color:var(--text-soft)">1969-1991 · 4 Super Bowls</div></div><div style="text-align:right"><div class="stat-value">193</div><div class="stat-rank">victorias</div></div></div>
+    <div class="card stat-card"><div><div class="stat-label">Mike Tomlin</div><div style="font-size:0.72rem;color:var(--text-soft)">2007-2025 · 1 Super Bowl</div></div><div style="text-align:right"><div class="stat-value">193</div><div class="stat-rank">victorias</div></div></div>
+    <div class="card stat-card"><div><div class="stat-label">Mike McCarthy</div><div style="font-size:0.72rem;color:var(--gold)">2026 - presente</div></div><div style="text-align:right"><div class="stat-value" style="font-size:1rem">NUEVO</div></div></div>
+
+    <div class="sec-title">LEYENDAS</div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">QB</div><div class="player-info"><div class="player-name">Ben Roethlisberger</div><div class="player-pos">2004-2021 · 2x Campeón Super Bowl</div><div class="player-star">⭐ Hall of Honor 2025</div></div></div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">LB</div><div class="player-info"><div class="player-name">Jack Lambert</div><div class="player-pos">1974-1984 · Hall of Fame</div><div class="player-star">⭐ Leyenda defensiva</div></div></div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">WR</div><div class="player-info"><div class="player-name">Lynn Swann</div><div class="player-pos">1974-1982 · Hall of Fame</div><div class="player-star">⭐ 4x Super Bowl</div></div></div>
+    <div class="player-card"><div class="player-num" style="font-size:1rem">DE</div><div class="player-info"><div class="player-name">Joe Greene "Mean Joe"</div><div class="player-pos">1969-1981 · Hall of Fame</div><div class="player-star">⭐ El más icónico de la historia</div></div></div>
+  </div>
+
+</div><!-- fin content -->
+
+<script>
+// SERVICE WORKER
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(e=>console.log('SW:',e));
+}
+
+// iOS DETECTION
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+if(isIOS && !isStandalone) document.getElementById('installBanner').style.display='block';
+
+// TABS
+function showTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  const tabs = ['inicio','scores','noticias','roster','stats','historia'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// NOTIFICACIONES
+async function updateNotifStatus(){
+  const banner = document.getElementById('notifBanner');
+  const icon = document.getElementById('nbIcon');
+  const title = document.getElementById('nbTitle');
+  const sub = document.getElementById('nbSub');
+  const btn = document.getElementById('btnNotif');
+
+  if(!('Notification' in window)){
+    banner.className='notif-banner err';
+    icon.textContent='❌'; title.textContent='No soportado en este navegador';
+    sub.textContent='Usa Safari con la app en pantalla de inicio'; btn.style.display='none'; return;
+  }
+  if(Notification.permission==='granted'){
+    banner.className='notif-banner ok';
+    icon.textContent='✅'; title.textContent='¡Notificaciones de los Steelers activadas!';
+    sub.textContent='Te avisaremos de partidos y noticias importantes'; btn.style.display='none';
+  } else if(Notification.permission==='denied'){
+    banner.className='notif-banner err';
+    icon.textContent='🚫'; title.textContent='Notificaciones bloqueadas';
+    sub.textContent='Ve a Ajustes y actívalas para no perderte nada'; btn.style.display='none';
+  } else {
+    banner.className='notif-banner warn';
+    icon.textContent='🔔'; title.textContent='Activa notificaciones de los Steelers';
+    sub.textContent='Entérate de partidos y noticias al instante'; btn.style.display='inline-block';
+  }
+}
+
+async function requestPerm(){
+  const perm = await Notification.requestPermission();
+  updateNotifStatus();
+  if(perm==='granted'){
+    showToast('✅ ¡Notificaciones Steelers activadas!');
+    setTimeout(()=>{
+      new Notification('🏈 Pittsburgh Steelers', {
+        body:'¡Listo! Te avisaremos de todos los partidos y noticias. Here We Go Steelers! 🖤💛'
+      });
+    }, 1000);
+  }
+}
+
+function scheduleGameNotif(){
+  if(!('Notification' in window)||Notification.permission!=='granted'){
+    requestPerm();
+    return;
+  }
+  new Notification('🏈 Steelers 2026', {
+    body:'Te notificaremos cuando salga el calendario de la temporada 2026. Here We Go! 🖤💛'
+  });
+  showToast('🔔 ¡Te avisaremos del próximo partido!');
+}
+
+// TOAST
+let toastT;
+function showToast(msg){
+  let t=document.querySelector('.toast');
+  if(t) t.remove();
+  t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),300); },2800);
+}
+
+updateNotifStatus();
+</script>
+</body>
+</html>
